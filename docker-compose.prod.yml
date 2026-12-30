@@ -1,0 +1,36 @@
+services:
+  app:
+    mem_limit: 512m
+    mem_reservation: 256m
+
+  db:
+    mem_limit: 384m
+    mem_reservation: 128m
+    ports: !override
+      - "127.0.0.1:${DATABASE_PORT:-3307}:3306"
+    volumes:
+      - ./docker/data/mysql:/var/lib/mysql
+
+  phpmyadmin:
+    profiles:
+      - debug
+
+  redis:
+    mem_limit: 64m
+    mem_reservation: 32m
+    ports: !override
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
+
+  scheduler:
+    mem_limit: 192m
+    mem_reservation: 64m
+    command: >
+      sh -c "
+      while [ ! -f storage/app/private/erp.installed ]; do
+        echo 'Waiting for ERP installation...';
+        sleep 5;
+      done;
+      sleep 30;
+      echo 'Start schedule';
+      php artisan schedule:work
+      "

@@ -29,18 +29,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy staging
+      - name: Deploy production
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SERVER_IP }}
-          username: root
+          username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            cd ~/production
-            git pull origin production
-            docker compose build
-            docker compose up -d
-            docker compose exec -T app composer install
-            docker compose exec -T app composer dump-autoload
-            docker compose exec -T app php artisan migrate
-            docker compose exec -T app npm run build
+            set -e
+            cd ~/liteerp
+            git fetch origin production
+            git reset --hard origin/production
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml build
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app composer install --no-dev --optimize-autoloader
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app php artisan migrate --force
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app npm ci
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app npm run build
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app php artisan optimize
