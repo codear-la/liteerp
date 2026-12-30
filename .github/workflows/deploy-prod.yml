@@ -45,5 +45,5 @@ jobs:
             docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app composer install --no-dev --optimize-autoloader
             docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app php artisan migrate --force
             docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app npm ci
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app npm run build
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T -e NODE_OPTIONS="--max-old-space-size=768" app npm run build
             docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app php artisan optimize
